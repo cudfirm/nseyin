@@ -8,6 +8,8 @@ policies.html         privacy notice, booking terms, cancellations, consent (dra
 404.html
 _headers / vercel.json   security headers + caching (Netlify / Vercel)
 css/app.css           design system (one stylesheet, also used by /admin/)
+css/mobile.css        mobile app-style shell, loaded only below 700px (tablet/desktop never see it)
+js/password-toggle.js show/hide eye button for every password field (used by /admin/)
 js/app.js             chip filters, service sheet, scroll-spy, floating Book button
 js/booking.js         3-step guest booking form
 js/contact.js         contact form

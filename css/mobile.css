@@ -1,0 +1,150 @@
+/* NSEYIN — mobile app shell. Loaded only below 700px (media attribute on the <link>), so tablet and desktop keep app.css exactly.
+   Look: dark neumorphic "launcher" — a left rail of rounded icon tiles, content as raised black tiles on the right,
+   golden yellow #FFDD00 for active states, dark purple #3D0B37 as the base tone. */
+:root{
+  --m-bg:#241326; --m-rail:#170B15; --m-tile:#0B050A; --m-raise:#140A13;
+  --m-hi:rgba(255,255,255,.08); --m-mute:#C2B0BF; --m-dim:#8E7A8B;
+  --neu:linear-gradient(145deg,#140A13,#060306);
+  --neu-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.6);
+}
+html{scroll-padding-top:12px}
+body{background:var(--m-bg);background-image:none;color:#fff}
+
+/* ---------- Shell: rail + content ---------- */
+.shell{width:100%;margin:0;padding:0;grid-template-columns:60px minmax(0,1fr);gap:0;align-items:start}
+.rail{display:flex;flex-direction:column;align-items:center;gap:10px;position:sticky;top:0;align-self:start;height:100vh;height:100dvh;overflow-y:auto;scrollbar-width:none;
+  padding:12px 0 calc(12px + env(safe-area-inset-bottom));background:var(--m-rail) radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.4px) 0 0/5px 5px;border-right:1px solid rgba(255,255,255,.05)}
+.rail::-webkit-scrollbar{display:none}
+.stack{gap:12px;padding:12px 10px 6.5rem}
+
+.brand-card{position:relative;width:44px;height:44px;flex:none;padding:0;display:grid;place-items:center;border:1px solid var(--m-hi);border-radius:14px;background:var(--neu);box-shadow:var(--neu-shadow)}
+.brand-card .mark{width:28px;margin:0}
+.brand-card .name{position:absolute;inset:0;font-size:0;overflow:hidden;border-radius:14px}
+.brand-card .btn{display:none}
+
+.chipnav{position:static;margin:0;padding:0;background:none;backdrop-filter:none;flex-direction:column;align-items:center;gap:10px;overflow:visible;border:0;border-radius:0}
+.chipnav a,.chipnav a.m-only{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-height:44px;padding:0;flex:none;border-radius:14px;border:1px solid var(--m-hi);background:var(--neu);box-shadow:var(--neu-shadow);color:#fff}
+.chipnav .ico{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chipnav .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.chipnav a:hover{border-color:rgba(255,221,0,.5)}
+.chipnav a[aria-current="true"]{background:var(--neu);color:var(--gold);border-color:rgba(255,221,0,.6);box-shadow:var(--neu-shadow),0 0 14px rgba(255,221,0,.18)}
+
+/* ---------- Surfaces ---------- */
+.card,.card--dark{background:var(--neu);color:#fff;border:1px solid var(--m-hi);border-radius:22px;padding:16px;box-shadow:var(--neu-shadow)}
+.card-header{margin-bottom:.8rem;gap:.5rem}
+.card-header h2{font-size:1.5rem}
+.idx,.card--dark .idx{color:var(--gold);font-size:.7rem;padding:.15rem .55rem;border-color:rgba(255,221,0,.5)}
+.eyebrow,.card--dark .eyebrow,.info-list b,.card--dark .info-list b,.sheet-body dt{color:var(--gold)}
+.lead,.card--dark .lead{color:#E2D3DF;font-size:1rem}
+.hint,.card--dark .hint,.form-card .hint{color:var(--m-mute)}
+.card:not(.card--dark) .note,.note{background:rgba(255,255,255,.05);color:#fff}
+.card:not(.card--dark) .note{background:rgba(255,255,255,.05)}
+.alert{color:#24101F}
+.todo{overflow-wrap:anywhere}
+
+/* ---------- Buttons ---------- */
+.btn-ink,.btn-primary{background:var(--gold);color:var(--ink)}
+.btn-ink:hover,.btn-primary:hover{background:#FFE94D;color:var(--ink)}
+.btn-outline{border-color:rgba(255,255,255,.35);color:#fff}
+.btn-outline:hover,.on-dark .btn-outline:hover,.card--dark .btn-outline:hover{background:#fff;color:var(--ink);border-color:#fff}
+.btn-row .btn{flex:1 1 auto}
+.form-nav .btn{flex:1 1 0}
+.btn{max-width:100%}
+
+/* ---------- Hero: image panel + text tile ---------- */
+.card.intro{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:0;background:none;border:0;box-shadow:none;overflow:visible}
+.intro .arch{order:-1;max-width:none;width:100%;aspect-ratio:1/1;border-radius:24px;background:#000;border:1px solid rgba(255,255,255,.3);box-shadow:0 0 0 3px #0A050A,0 14px 30px rgba(0,0,0,.5)}
+.intro>div:first-child{background:var(--neu);border:1px solid var(--m-hi);border-radius:22px;padding:16px;box-shadow:var(--neu-shadow);min-width:0}
+.intro h1{font-size:2.1rem}
+.facts li{border-color:rgba(255,255,255,.2);font-size:.82rem}
+
+/* ---------- Today tiles (Time / Date / Open) ---------- */
+.js .widgets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wtile{aspect-ratio:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:9px 4px;border-radius:18px;border:1px solid var(--m-hi);background:var(--neu);box-shadow:var(--neu-shadow);color:#fff;text-decoration:none}
+.wl{font-size:.72rem;line-height:1.15;color:var(--m-mute);max-width:100%;overflow-wrap:anywhere}
+.wtime{display:flex;align-items:baseline;gap:2px;font:400 2.9rem/1 var(--font-cond);letter-spacing:.01em}
+.wtime span+span{font-size:1.6rem;color:var(--m-dim)}
+.wdate{display:grid;gap:0;line-height:1}
+.wdate b{font:700 1.45rem/1.05 var(--font-body);text-transform:lowercase}
+.wdate b+b{color:var(--m-dim)}
+.wdot{width:38px;height:38px;border-radius:50%;background:#3A2638;box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
+.wopen.is-open .wdot{background:var(--gold);box-shadow:0 0 18px rgba(255,221,0,.4)}
+.wopen.is-open #w-open-a{color:#fff}
+
+/* ---------- Services: swipeable cards ---------- */
+.card>.chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 2px;scrollbar-width:none}
+.card>.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;color:#fff;border-color:rgba(255,255,255,.25)}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed="true"]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.tiles{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:88%;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:2px 16px 8px;scroll-padding:0 16px}
+.tiles::-webkit-scrollbar{display:none}
+.tile{scroll-snap-align:start;min-width:0;background:var(--m-raise);border:1px solid var(--m-hi);border-radius:20px;padding:10px;color:#fff}
+.js .tile.reveal{opacity:1;transform:none}
+.tile .arch{border-radius:14px}
+.tile h3{font-size:1.3rem}
+.tile p,.tile .price{color:var(--m-mute)}
+.tile .price b{color:#fff}
+.tile .num{background:var(--gold);color:var(--ink)}
+.tag{background:rgba(255,221,0,.14);color:var(--gold)}
+.tag--gold{background:var(--gold);color:var(--ink)}
+.card .table-wrap{background:var(--m-raise);border:1px solid var(--m-hi)}
+table.prices th,table.prices td{padding:.6rem .55rem;font-size:.85rem;color:#fff;border-color:rgba(255,255,255,.1)}
+table.prices thead th{color:var(--m-mute);font-size:.74rem}
+
+/* ---------- How we work ---------- */
+.principles li{padding:.8rem;border-color:rgba(255,255,255,.1);background:rgba(0,0,0,.3)}
+
+/* ---------- Forms ---------- */
+.form-card{background:var(--m-raise);color:#fff;border:1px solid var(--m-hi);border-radius:20px;padding:14px;color-scheme:dark}
+.field label,.field legend{color:#fff}
+.req{color:#FF9A92}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=datetime-local],input[type=search],input[type=password],select,textarea{background:#080408;color:#fff;border-color:rgba(255,255,255,.25);min-width:0;max-width:100%;display:block}
+input[type=date]{-webkit-appearance:none;appearance:none}
+input::placeholder,textarea::placeholder{color:#9A869A}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,221,0,.35)}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border-color:#FF8A80;background:#1C0A0D}
+.error-msg{color:#FFB0A8}
+.choice span{background:#080408;border-color:rgba(255,255,255,.25);color:#fff}
+.choice span small{color:var(--m-mute)}
+.choice span::before{background:#080408;border-color:rgba(255,255,255,.5)}
+.choice input:checked + span{border-color:var(--gold);background:rgba(255,221,0,.08)}
+.choice input:checked + span::before{border-color:var(--gold);background:radial-gradient(circle,var(--gold) 0 45%,#080408 50%)}
+.check-field input{accent-color:var(--gold)}
+.check-field a,.note a,.hint a{color:var(--gold)}
+.progress{gap:.35rem;font-size:.74rem}
+.progress li{border-top-color:rgba(255,255,255,.2);color:#fff}
+.progress li.done,.progress li.current{border-top-color:var(--gold)}
+.step h3{font-size:1.35rem}
+.review{border-color:rgba(255,255,255,.14)}
+.review div{grid-template-columns:minmax(0,1fr);gap:.1rem;border-color:rgba(255,255,255,.1)}
+.review dt{color:var(--gold);font-size:.78rem}
+.spinner{border-color:rgba(61,11,55,.3);border-top-color:var(--ink)}
+.pw-toggle{color:var(--m-mute)}
+
+/* ---------- FAQ, contact, footer ---------- */
+.faq details{background:var(--m-raise);border-color:rgba(255,255,255,.12)}
+.faq .answer{color:var(--m-mute)}
+.faq summary{padding-right:2.8rem}
+.info-list li{border-color:rgba(255,255,255,.12);overflow-wrap:anywhere}
+.foot{padding:.25rem .25rem 1rem;color:var(--m-mute);flex-direction:column}
+.foot a,.foot button{color:#fff}
+
+/* ---------- Detail sheet (bottom sheet) ---------- */
+dialog.sheet{width:100%;max-width:100%;max-height:90vh;max-height:90dvh;background:#140A13;color:#fff;border:1px solid var(--m-hi);border-bottom:0;box-shadow:0 -10px 50px rgba(0,0,0,.6)}
+.sheet-head{background:#140A13;border-color:rgba(255,255,255,.1);padding:.8rem 1rem}
+.sheet-head h2{font-size:1.3rem}
+.sheet-body{padding:1rem}
+.sheet-body dl{background:rgba(255,255,255,.05)}
+.sheet-fig img{border-radius:14px}
+
+/* ---------- Floating controls & consent banner ---------- */
+.fab{left:auto;right:12px;transform:none;bottom:calc(14px + env(safe-area-inset-bottom))}
+.fab.away{transform:translateY(20px)}
+.to-top{right:12px;bottom:calc(76px + env(safe-area-inset-bottom));width:44px;height:44px;background:var(--m-tile);border:1px solid rgba(255,221,0,.55);color:var(--gold)}
+.consent{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:#140A13;color:#fff;border:1px solid var(--m-hi)}
+
+/* ---------- Containment ---------- */
+.card,.tile,.form-card,.stack>*{max-width:100%}
+h1,h2,h3,p,li,dd,summary{overflow-wrap:anywhere}
+.table-wrap{max-width:100%;overflow-x:auto}

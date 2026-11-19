@@ -92,6 +92,40 @@
     rv.forEach(function (el) { io3.observe(el); });
   } else rv.forEach(function (el) { el.classList.add('in'); });
 
+
+  // Today tiles (mobile): Lagos time, date and open/closed, from the opening hours in #site-data
+  var wt = $('#today');
+  if (wt) {
+    var hours = {}; try { hours = JSON.parse($('#site-data').textContent).hours || {}; } catch (e) {}
+    var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var clock = function (h) { return (h % 12 || 12) + (h < 12 ? 'am' : 'pm'); };
+    var lagos = function () {
+      var d = new Date(Date.now() + 3600000); // Lagos is UTC+1 all year, no daylight saving
+      return { wd: d.getUTCDay(), h: d.getUTCHours(), m: d.getUTCMinutes(), day: d.getUTCDate(), mon: d.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }) };
+    };
+    var setT = function (id, t) { var el = document.getElementById(id); if (el) el.textContent = t; };
+    var tick2 = function () {
+      if (!wt.offsetParent) return; // hidden on tablet/desktop
+      var n = lagos(), pad = function (x) { return (x < 10 ? '0' : '') + x; }, mins = n.h * 60 + n.m;
+      setT('w-hh', pad(n.h)); setT('w-mm', pad(n.m)); setT('w-day', DAYS[n.wd]); setT('w-mon', n.mon); setT('w-num', String(n.day));
+      var today = hours[n.wd] || [], state = null, next = '';
+      today.forEach(function (r) { if (!state && mins >= r[0] * 60 && mins < r[1] * 60) state = 'Until ' + clock(r[1]); });
+      if (!state) {
+        for (var i = 0; i < 8 && !next; i++) {
+          var list = hours[(n.wd + i) % 7] || [];
+          for (var j = 0; j < list.length; j++) {
+            if (i > 0 || list[j][0] * 60 > mins) { next = 'Opens ' + (i === 0 ? '' : i === 1 ? 'tmrw ' : DAYS[(n.wd + i) % 7] + ' ') + clock(list[j][0]); break; }
+          }
+        }
+      }
+      var open = !!state, box = $('#w-open');
+      box.classList.toggle('is-open', open);
+      setT('w-open-a', open ? 'Open now' : 'Closed'); setT('w-open-b', open ? state : next);
+    };
+    tick2(); setInterval(tick2, 20000);
+    document.addEventListener('visibilitychange', tick2);
+  }
+
   // Image fallback
   $$('img').forEach(function (im) { im.addEventListener('error', function () { im.style.visibility = 'hidden'; }, { once: true }); });
 })();
