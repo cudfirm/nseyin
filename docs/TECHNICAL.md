@@ -29,7 +29,7 @@ python3 -m http.server 8000      # then open http://localhost:8000
 ## 2. Email (Resend — free tier covers small volumes)
 1. resend.com → create account (use `utibedc@gmail.com`).
 2. **API Keys → Create** a key with "Sending access".
-3. **Sender address: important.** `nseyin.netlify.app` is a Netlify subdomain, so you cannot add the DNS records Resend needs to verify it, and you cannot send from a Gmail address either. Two options:
+3. **Sender address: important.** `nseyin.pages.dev` is a Cloudflare Pages subdomain, so you cannot add the DNS records Resend needs to verify it, and you cannot send from a Gmail address either. Two options:
    - **Quick start (owner emails only):** use `EMAIL_FROM=NSEYIN <onboarding@resend.dev>`. Resend only delivers this sender to the email you registered with, so *you* get new-booking alerts at `utibedc@gmail.com`, but customers will **not** receive confirmation emails. The booking itself is still saved and the failed customer email is logged in `notification_log`.
    - **Proper setup:** buy a domain (about $10–15/year, e.g. `nseyin.com` or `nseyin.ng`), add it in Resend → Domains, add the DNS records, and use `NSEYIN <bookings@yourdomain>`. You can then also point the website at it.
 
@@ -55,15 +55,14 @@ supabaseAnonKey: "…anon public key…",
 bookingEndpoint: "https://YOUR_PROJECT_REF.supabase.co/functions/v1/submit-booking",
 contactEndpoint: "https://YOUR_PROJECT_REF.supabase.co/functions/v1/submit-contact",
 ```
-`ALLOWED_ORIGINS` (in the functions' secrets) must list the exact site address(es), comma-separated, or the browser will block the form. It is pre-filled with `https://nseyin.netlify.app`. If you also serve the site from Vercel, add that exact URL (for example `https://nseyin.vercel.app`) after a comma. `NOTIFY_EMAIL_TO` is pre-filled with `utibedc@gmail.com`.
+`ALLOWED_ORIGINS` (in the functions' secrets) must list the exact site address(es), comma-separated, or the browser will block the form. It is pre-filled with `https://nseyin.pages.dev`. If you later add a custom domain, add that exact URL after a comma. `NOTIFY_EMAIL_TO` is pre-filled with `utibedc@gmail.com`.
 
 ## 4. Deploy the website
-The site is already set to `https://nseyin.netlify.app` (canonical URLs, Open Graph, structured data, `sitemap.xml`, `robots.txt`).
-- **Netlify** reads `_headers` (security headers and caching) automatically. Publish directory: the repository root, no build command.
-- **Vercel** reads `vercel.json` (the same headers). Framework preset: "Other", no build command, output directory: root.
-- **Pick one as the public site.** Search engines treat two live copies as duplicate content, and canonical tags all point to the Netlify address. Either redirect the Vercel site to Netlify or switch the canonical address (see below).
+The site is already set to `https://nseyin.pages.dev` (canonical URLs, Open Graph, structured data, `sitemap.xml`, `robots.txt`).
+- **Cloudflare Pages** reads `_headers` (security headers and caching) automatically. Build command: none. Build output directory: `/` (the repository root).
+- **One public site.** Canonical tags, `sitemap.xml` and `robots.txt` all point to `https://nseyin.pages.dev`. Cloudflare Pages serves `/policies.html` at `/policies` (it redirects to the short address), so the canonical and sitemap use `/policies`.
 - **Do not commit** `supabase/functions/.env` (only `.env.example` is meant to be in the repository; add `.env` to `.gitignore`).
-- When you move to a custom domain, run: `grep -rl "nseyin.netlify.app" . | xargs sed -i 's#nseyin.netlify.app#www.yourdomain.com#g'` and update `ALLOWED_ORIGINS` and `ADMIN_URL`. If you change the page structure, regenerate nothing: the pages are plain HTML files you can edit directly.
+- When you move to a custom domain, run: `grep -rl "nseyin.pages.dev" . | xargs sed -i 's#nseyin.pages.dev#www.yourdomain.com#g'` and update `ALLOWED_ORIGINS` and `ADMIN_URL`. If you change the page structure, regenerate nothing: the pages are plain HTML files you can edit directly.
 
 ## 5. Test it for real (do not skip)
 1. Submit a booking on the live site. Check: the confirmation shows a reference; the owner email arrives; the customer email arrives.
@@ -105,7 +104,7 @@ Only `confirmed` bookings block a time. Duration 30 or 60 minutes (custom assume
 ## Analytics recommendation
 **Umami Cloud, free Hobby plan.** At the time of writing its pricing page lists 100,000 events a month, 1 website, 6 months of data and no cookies, so no consent banner is needed. That is plenty for a local massage business, and it needs no personal data. It can also count a custom event when a booking request is sent, which tells you what actually matters (requests, not just visits). Runner-up: Cloudflare Web Analytics (free, cookieless, page views only). Avoid Google Analytics 4 for now: it needs a consent banner and is heavier than this site needs. Check current pricing before signing up.
 
-It is **not installed** because I have no account ID and the security policy (CSP) blocks third-party scripts until you allow one. To add it later: create the site in Umami, add `<script defer src="https://cloud.umami.is/script.js" data-website-id="YOUR-ID"></script>` to the `<head>` of `index.html` and `policies.html`, add `https://cloud.umami.is` to `script-src` and `https://api-gateway.umami.dev` to `connect-src` in both `_headers` and `vercel.json`, then update the privacy notice's "Cookies and analytics" paragraph. Ask me and I will do it once you have the ID.
+It is **not installed** because I have no account ID and the security policy (CSP) blocks third-party scripts until you allow one. To add it later: create the site in Umami, add `<script defer src="https://cloud.umami.is/script.js" data-website-id="YOUR-ID"></script>` to the `<head>` of `index.html` and `policies.html`, add `https://cloud.umami.is` to `script-src` and `https://api-gateway.umami.dev` to `connect-src` in `_headers`, then update the privacy notice's "Cookies and analytics" paragraph. Ask me and I will do it once you have the ID.
 
 ## Following up on WhatsApp
 Customers can choose WhatsApp as their preferred contact. In the admin, each booking shows a **Message on WhatsApp** button that opens a chat with the customer's number and a short greeting that includes their reference. You press send yourself, so it is free and nothing is automated. Fully automatic WhatsApp messages would need the WhatsApp Business Platform (paid, template approval). We use WhatsApp, not SMS, as you asked.
@@ -124,10 +123,10 @@ printf 'supabase/functions/.env\nnode_modules/\n' >> .gitignore
 git add -A && git commit -m "NSEYIN v2: card-based redesign, guest booking, secure admin"
 git push -u origin nseyin-v2                   # open a pull request, check the deploy preview, then merge
 ```
-Merging to your main branch redeploys Netlify and Vercel automatically.
+Pushing to your main branch redeploys Cloudflare Pages automatically.
 
 ## Costs to expect
-Supabase free tier (pauses after a week of no use on free plans — upgrade to Pro, about $25/month, for a live business); Resend free tier (limited emails per day/month); static hosting free on Netlify/Cloudflare; domain about $10–15/year (also needed to send customer emails). Check current pricing before committing; plans change.
+Supabase free tier (pauses after a week of no use on free plans — upgrade to Pro, about $25/month, for a live business); Resend free tier (limited emails per day/month); static hosting free on Cloudflare Pages; domain about $10–15/year (also needed to send customer emails). Check current pricing before committing; plans change.
 
 ## Privacy and legal
 `policies.html` (privacy, booking terms, cancellations, consent) is a starting draft with placeholders. Have them reviewed for Nigerian law (including the Nigeria Data Protection Act 2023) before launch. The booking form deliberately collects no health information.

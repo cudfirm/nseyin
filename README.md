@@ -6,7 +6,7 @@ Static site + Supabase backend. See **docs/SETUP.md** for the simple step-by-ste
 index.html            the whole site as one app-style page (services, how we work, booking, FAQ, contact)
 policies.html         privacy notice, booking terms, cancellations, consent (drafts for legal review)
 404.html
-_headers / vercel.json   security headers + caching (Netlify / Vercel)
+_headers               security headers + caching (Cloudflare Pages)
 css/app.css           design system (one stylesheet, also used by /admin/)
 css/mobile.css        mobile app-style shell, loaded only below 700px (tablet/desktop never see it)
 js/password-toggle.js show/hide eye button for every password field (used by /admin/)

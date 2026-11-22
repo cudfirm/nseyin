@@ -1,4 +1,4 @@
-# Netlify / Cloudflare Pages format. Vercel reads vercel.json instead (kept in sync). For Apache/Nginx, translate to your server config.
+# Cloudflare Pages _headers file (security headers + caching). Applies to static assets served by Pages.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

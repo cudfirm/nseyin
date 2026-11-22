@@ -2,7 +2,7 @@
 
 **Read this first**
 
-- Your website already looks finished. You can open it at **https://nseyin.netlify.app**.
+- Your website already looks finished. You can open it at **https://nseyin.pages.dev**.
 - But the **Book a session** form cannot save anything yet. It needs a place to keep the bookings, and a way to send emails.
 - This guide shows you how to add those, one small step at a time.
 - Do the parts **in order**. Do not skip ahead. Take a break between parts if you like.
@@ -38,7 +38,7 @@ Parts 1 and 2 are for people doing this for the first time. If you have already 
 
 ## Part 1 — Put the new files on GitHub
 
-GitHub is where your website files live. Netlify watches GitHub. When GitHub changes, Netlify updates your website by itself.
+GitHub is where your website files live. Cloudflare Pages watches GitHub. When GitHub changes, Cloudflare updates your website by itself.
 
 1. Find the **zip file** you downloaded (`nseyin-site.zip`).
 2. **Unzip it.** (Right-click the file, then choose "Extract" or "Unzip".) You will get a folder called `nseyin-site`.
@@ -63,11 +63,11 @@ To delete one file:
 
 (If a file in the list is not there, that is fine. Skip it.)
 
-9. Wait **1 or 2 minutes**. Then open **https://nseyin.netlify.app**.
+9. Wait **1 or 2 minutes**. Then open **https://nseyin.pages.dev**.
 
 ✅ **You did it if** you see the new green and cream design with the words **Mindfulness & Service**.
 
-⚠️ **Keep Vercel quiet.** Netlify is your public website. Do not share the Vercel link. If you want, you can delete the project on Vercel. Two copies of one website can confuse Google.
+⚠️ **One website only.** Your public website is `https://nseyin.pages.dev`. Do not share any old Netlify or Vercel link, because two copies of one website can confuse Google.
 
 ---
 
@@ -247,12 +247,12 @@ Visitors are not logged in. So we tell Supabase to let them use these two helper
 
 | Name (type exactly, capital letters) | Value |
 |---|---|
-| `ALLOWED_ORIGINS` | `https://nseyin.netlify.app` |
+| `ALLOWED_ORIGINS` | `https://nseyin.pages.dev` |
 | `RATE_LIMIT_SALT` | Mash your keyboard: type 30 or more random letters and numbers |
 | `RESEND_API_KEY` | Your **EMAIL KEY** from Part 3 (it starts with `re_`) |
 | `EMAIL_FROM` | `NSEYIN <onboarding@resend.dev>` |
 | `NOTIFY_EMAIL_TO` | The email where you want booking alerts (for example `utibedc@gmail.com`) |
-| `ADMIN_URL` | `https://nseyin.netlify.app/admin/` |
+| `ADMIN_URL` | `https://nseyin.pages.dev/admin/` |
 
 ✅ **You did it if** you see six secrets in the list.
 
@@ -277,7 +277,7 @@ window.NSEYIN_CONFIG = {
 
 6. Keep all the quote marks `" "`.
 7. Click **Commit changes**. Click **Commit changes** again.
-8. Wait 1 or 2 minutes. Netlify updates your website by itself.
+8. Wait 1 or 2 minutes. Cloudflare Pages updates your website by itself.
 
 ---
 
@@ -285,7 +285,7 @@ window.NSEYIN_CONFIG = {
 
 **Test 1: send a booking**
 
-1. Open **https://nseyin.netlify.app**.
+1. Open **https://nseyin.pages.dev**.
 2. Click **Book a Session**. Fill in the form. Use **your own** name and number.
 3. Press **Send request**.
 
@@ -298,7 +298,7 @@ window.NSEYIN_CONFIG = {
 
 **Test 3: log in to the staff page**
 
-1. Go to **https://nseyin.netlify.app/admin/**
+1. Go to **https://nseyin.pages.dev/admin/**
 2. Log in with `utibedc@gmail.com` and the password you wrote down.
 3. You should see your test booking.
 4. Click it. You will see a green button, **Message on WhatsApp**. It opens WhatsApp with a hello message ready. You press send yourself.
@@ -308,7 +308,7 @@ window.NSEYIN_CONFIG = {
 ❌ **Something did not work?**
 
 - *"Online booking is not switched on yet"* → Part 4, step F was not saved. Check `config.js`.
-- *The form says it could not send* → go back to Part 4C and turn **Verify JWT** off for both helpers. Then check `ALLOWED_ORIGINS` is exactly `https://nseyin.netlify.app` with no space and no slash at the end.
+- *The form says it could not send* → go back to Part 4C and turn **Verify JWT** off for both helpers. Then check `ALLOWED_ORIGINS` is exactly `https://nseyin.pages.dev` with no space and no slash at the end.
 - *No email* → check **Spam**. Then check the `RESEND_API_KEY` secret.
 - *Cannot log in* → check the email and password from Part 2, step D.
 
@@ -334,7 +334,7 @@ All of these are already on the website. Nothing to do here unless something cha
 
 ## Using the staff page every day
 
-Go to **https://nseyin.netlify.app/admin/** and log in.
+Go to **https://nseyin.pages.dev/admin/** and log in.
 
 1. A new booking appears in **New requests**.
 2. Click it. Contact the client (email, call, or the **WhatsApp** button).
@@ -361,10 +361,10 @@ You can skip this. The website works the same without it.
 
 1. Go to **analytics.google.com** and sign in with your Google account.
 2. Press **Start measuring** (or **Admin**, then **Create**, then **Property**). Name it **NSEYIN**. Choose time zone **Nigeria** and currency **Naira**. Press **Next** until it is created.
-3. When it asks what to set up, choose **Web**. Type **https://nseyin.netlify.app** and the name **NSEYIN**. Leave the other boxes as they are. Press **Create stream**.
+3. When it asks what to set up, choose **Web**. Type **https://nseyin.pages.dev** and the name **NSEYIN**. Leave the other boxes as they are. Press **Create stream**.
 4. You will see a **Measurement ID** that starts with **G-** (for example G-ABC123XYZ). Copy it.
 5. On your computer, open the file **js/config.js** in Notepad. Find the line `gaMeasurementId: "",`. Put your ID between the quotes: `gaMeasurementId: "G-ABC123XYZ",`. Save the file.
-6. Upload the changed file to GitHub like you did in Part 1. Wait for Netlify to update.
+6. Upload the changed file to GitHub like you did in Part 1. Wait for Cloudflare Pages to update.
 7. Open your website. A small box asks about counting visits. Press **Accept**. Then open Analytics and look at **Reports, Realtime**. You should see yourself within a minute.
 
 How it behaves: nothing is counted unless a visitor presses **Accept**. **Decline** means nothing is counted. A visitor can change their mind with **Cookie choices** at the bottom of the page. Booking details are never sent to Google. The page counts only that a booking request or message was sent.
