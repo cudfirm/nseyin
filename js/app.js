@@ -4,6 +4,10 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  // Old links to sections that now live on more.html
+  var oldHash = location.hash.slice(1);
+  if (/^(approach|faq|contact)$/.test(oldHash) && !document.getElementById(oldHash)) { location.replace('more.html#' + oldHash); return; }
+
   var y = $('#year'); if (y) y.textContent = new Date().getFullYear();
 
   // Chip filters (services by goal, FAQ by topic)
@@ -73,6 +77,7 @@
     var io2 = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { hideFab[en.target.id] = en.isIntersecting; });
       fab.classList.toggle('away', Object.keys(hideFab).some(function (k) { return hideFab[k]; }));
+      document.body.classList.toggle('in-book', !!hideFab.book);
     });
     ['book', 'top'].forEach(function (id) { var el = document.getElementById(id); if (el) io2.observe(el); });
   }

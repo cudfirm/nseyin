@@ -1,4 +1,4 @@
-/* NSEYIN — guest booking request form (3 steps). Sends to a server-side function; stores nothing in the browser. */
+/* NSEYIN — guest booking request form (4 short steps: session, contact, schedule, review). Sends to a server-side function; stores nothing in the browser. */
 (function () {
   var form = document.getElementById('booking-form');
   if (!form) return;
@@ -58,7 +58,8 @@
     terms: function () { return form.elements.terms.checked ? '' : 'Please accept the booking terms to continue.'; },
     boundaries: function () { return form.elements.boundaries.checked ? '' : 'Please confirm you have read the boundaries and consent policy.'; }
   };
-  var stepFields = [['service', 'duration', 'location'], ['name', 'email', 'phone', 'contactMethod', 'date', 'time', 'message'], ['terms', 'boundaries']];
+  var stepFields = [['service', 'duration', 'location'], ['name', 'email', 'phone', 'contactMethod'], ['date', 'time', 'message'], ['terms', 'boundaries']];
+  var STEP_NAMES = ['Session', 'Contact', 'Schedule', 'Review'];
 
   function value(name) {
     var el = form.elements[name];
@@ -82,10 +83,13 @@
       c.classList.toggle('current', k === i); c.classList.toggle('done', k < i);
       if (k === i) c.setAttribute('aria-current', 'step'); else c.removeAttribute('aria-current');
     });
-    if (i === 2) renderReview();
+    var cnt = document.getElementById('wiz-count'), nx = document.getElementById('wiz-next');
+    if (cnt) cnt.textContent = 'Step ' + (i + 1) + ' of ' + steps.length;
+    if (nx) nx.textContent = i < steps.length - 1 ? 'Next: ' + STEP_NAMES[i + 1] : 'Last step';
+    if (i === 3) renderReview();
     if (!user) return; // no focus/scroll on initial load
     var h = steps[i].querySelector('[data-step-title]'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
-    var top = document.getElementById('progress') || steps[i];
+    var top = document.getElementById('wiz-head') || document.getElementById('progress') || steps[i];
     top.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   // Used by service cards: preselect a service and show step 1 (so length and place can be chosen)
@@ -102,31 +106,77 @@
     var p = data.prices[sv]; if (!(p && p[d])) return '—';
     return needsDeposit ? naira(p[d]) + ', with a 30% deposit (' + naira(Math.round(p[d] * 0.3)) + ') to hold your time' : naira(p[d]) + ' (paid after your appointment is confirmed)';
   }
-  // Time-of-day choices follow the opening hours for the chosen date
-  var timeEl = form.elements.time;
+  // Time-of-day choices (radio chips) follow the opening hours for the chosen date
+  var timeBox = document.getElementById('time-seg');
   function refreshTimes() {
-    var keep = timeEl.value, d = dateEl.value.split('-'), opts = [['', 'Choose…']];
+    var cur = form.querySelector('input[name="time"]:checked'), keep = cur ? cur.value : '';
+    var d = dateEl.value.split('-'), opts = [];
     if (d.length === 3) {
       var wd = String(new Date(+d[0], +d[1] - 1, +d[2]).getDay());
-      opts = opts.concat(data.slots[wd] || []);
-    } else { opts = opts.concat([['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']]); }
-    opts.push(['flexible', 'Flexible (any time we are open)']);
-    timeEl.textContent = '';
-    opts.forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if (o[0] === keep) op.selected = true; timeEl.appendChild(op); });
+      opts = (data.slots[wd] || []).slice();
+    } else { opts = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening']]; }
+    opts.push(['flexible', 'Flexible (any open time)']);
+    timeBox.textContent = '';
+    opts.forEach(function (o) {
+      var m = /^(.*?)\s*\((.*)\)$/.exec(o[1]), main = m ? m[1] : o[1], sub = m ? m[2] : '';
+      var lab = document.createElement('label'), inp = document.createElement('input'), sp = document.createElement('span');
+      lab.className = 'seg-opt'; inp.type = 'radio'; inp.name = 'time'; inp.value = o[0]; if (o[0] === keep) inp.checked = true;
+      sp.textContent = main; if (sub) { var sm = document.createElement('small'); sm.textContent = sub; sp.appendChild(sm); }
+      lab.appendChild(inp); lab.appendChild(sp); timeBox.appendChild(lab);
+    });
   }
-  dateEl.addEventListener('change', refreshTimes); refreshTimes();
+
+  // Quick-pick day strip (next 12 days) kept in sync with the date field
+  var strip = document.getElementById('datestrip');
+  function buildStrip() {
+    if (!strip) return;
+    var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    for (var k = 1; k <= 12; k++) {
+      var dd = new Date(); dd.setDate(dd.getDate() + k);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'dchip'; b.setAttribute('data-date', fmt(dd)); b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', dd.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
+      var a = document.createElement('span'), n = document.createElement('b'), c = document.createElement('span');
+      a.textContent = k === 1 ? 'Tmrw' : WD[dd.getDay()]; n.textContent = dd.getDate(); c.textContent = MO[dd.getMonth()];
+      b.appendChild(a); b.appendChild(n); b.appendChild(c); strip.appendChild(b);
+    }
+    strip.addEventListener('click', function (e) {
+      var b = e.target.closest('.dchip'); if (!b) return;
+      dateEl.value = b.getAttribute('data-date'); dateEl.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+  function syncStrip() {
+    if (!strip) return;
+    Array.prototype.forEach.call(strip.children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-date') === dateEl.value ? 'true' : 'false'); });
+  }
+  dateEl.addEventListener('change', function () { refreshTimes(); syncStrip(); });
+  buildStrip(); refreshTimes(); syncStrip();
+
+  // Short helper line under length / place choices
+  form.addEventListener('change', function (e) {
+    var h = e.target.getAttribute && e.target.getAttribute('data-help'); if (!h) return;
+    var p = e.target.closest('fieldset').querySelector('.help'); if (p) p.textContent = h;
+  });
+  Array.prototype.forEach.call(form.querySelectorAll('input[data-help]:checked'), function (i) { i.dispatchEvent(new Event('change', { bubbles: true })); });
+
   function renderReview() {
     var d = form.elements.date.value.split('-');
     var nice = d.length === 3 ? new Date(+d[0], +d[1] - 1, +d[2]).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
-    var rows = [
-      ['Service', SERVICES[value('service')]], ['Length', DURATIONS[value('duration')]], ['Where', LOCATIONS[value('location')]], ['Price', priceText()], ['Name', value('name').trim()], ['Email', value('email').trim()],
-      ['Phone', value('phone').trim()], ['Contact by', CONTACT[value('contactMethod')]],
-      ['Preferred date', nice], ['Preferred time', TIMES[value('time')]], ['Note', value('message').trim() || '—']
+    var groups = [
+      ['Session', 0, [['Service', SERVICES[value('service')]], ['Length', DURATIONS[value('duration')]], ['Where', LOCATIONS[value('location')]], ['Price', priceText(), 'rv-price']]],
+      ['You', 1, [['Name', value('name').trim()], ['Email', value('email').trim()], ['Phone', value('phone').trim()], ['Contact by', CONTACT[value('contactMethod')]]]],
+      ['When', 2, [['Date', nice], ['Time', TIMES[value('time')]], ['Note', value('message').trim() || '—']]]
     ];
-    var dl = document.getElementById('review'); dl.textContent = '';
-    rows.forEach(function (r) {
-      var div = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
-      dt.textContent = r[0]; dd.textContent = r[1]; div.appendChild(dt); div.appendChild(dd); dl.appendChild(div);
+    var box = document.getElementById('review'); box.textContent = '';
+    groups.forEach(function (g) {
+      var sec = document.createElement('section'), head = document.createElement('header'), h = document.createElement('h4'), eb = document.createElement('button'), dl = document.createElement('dl');
+      sec.className = 'rv-group'; h.textContent = g[0];
+      eb.type = 'button'; eb.className = 'rv-edit'; eb.textContent = 'Edit'; eb.setAttribute('data-goto', g[1]); eb.setAttribute('aria-label', 'Edit ' + g[0].toLowerCase() + ' details');
+      head.appendChild(h); head.appendChild(eb); sec.appendChild(head);
+      g[2].forEach(function (r) {
+        var row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+        if (r[2]) row.className = r[2]; dt.textContent = r[0]; dd.textContent = r[1]; row.appendChild(dt); row.appendChild(dd); dl.appendChild(row);
+      });
+      sec.appendChild(dl); box.appendChild(sec);
     });
   }
   function status(kind, html) {
@@ -136,6 +186,7 @@
   function text(s) { var p = document.createElement('p'); p.style.margin = 0; p.textContent = s; return p; }
 
   form.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-goto]'); if (g) { show(+g.getAttribute('data-goto'), true); return; }
     var b = e.target.closest('[data-next],[data-prev]'); if (!b) return;
     if (b.hasAttribute('data-next')) { if (validateStep(current)) show(current + 1, true); }
     else show(current - 1, true);
@@ -169,7 +220,7 @@
           var c = document.createElement('div');
           c.appendChild(text('Thank you — your request has been received.'));
           c.appendChild(text('Reference: ' + (r.body.reference || '—') + '. This is a request, not a confirmed appointment. We will contact you by your chosen method to confirm or suggest another time.'));
-          form.hidden = true; document.getElementById('progress').hidden = true; status('ok', c); document.dispatchEvent(new CustomEvent('nseyin:booking-sent', { detail: { service: payload.service } }));
+          form.hidden = true; document.getElementById('wiz-head').hidden = true; status('ok', c); document.dispatchEvent(new CustomEvent('nseyin:booking-sent', { detail: { service: payload.service } }));
         } else if (r.status === 429) {
           status('error', text('Too many requests from this connection. Please wait a few minutes and try again, or contact us directly.'));
         } else if (r.status === 400 && r.body && r.body.errors) {
@@ -185,6 +236,9 @@
       .finally(function () { clearTimeout(to); form.classList.remove('is-loading'); btn.disabled = false; });
   });
 
+  // "What happens next" starts collapsed on phones so the form stays short
+  var nextInfo = document.getElementById('next-info');
+  if (nextInfo && window.matchMedia('(max-width:699px)').matches) nextInfo.removeAttribute('open');
   document.documentElement.classList.add('js');
   show(0);
 })();
